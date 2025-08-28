@@ -1,20 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './CurrencyConverter.css';
-
 const API_KEY = 'b1bb48ff97f3e2c5111daee3';
-
 const CurrencyConverter = () => {
-  const [amount, setAmount] = useState(1);
-  const [fromCurrency, setFromCurrency] = useState('USD');
-  const [toCurrency, setToCurrency] = useState('EUR');
-  const [exchangeRate, setExchangeRate] = useState(null);
-  const [convertedAmount, setConvertedAmount] = useState(null);
-  const [currencies, setCurrencies] = useState([]);
-  const [lastUpdated, setLastUpdated] = useState('');
-  const [countrySymbols, setCountrySymbols] = useState([]);
+  const [amount, setAmount] = useState(1); 
+  const [fromCurrency, setFromCurrency] = useState('INR'); 
+  const [toCurrency, setToCurrency] = useState('USD'); 
+  const [exchangeRate, setExchangeRate] = useState(null); 
+  const [convertedAmount, setConvertedAmount] = useState(null); 
+  const [currencies, setCurrencies] = useState([]); 
+  const [lastUpdated, setLastUpdated] = useState(''); 
+  const [countrySymbols, setCountrySymbols] = useState([]); 
+  const getFlagUrl = (currencyCode) => {
+    return `https://flagcdn.com/24x18/${currencyCode.slice(0, 2).toLowerCase()}.png`;
+  };
+  const getCurrencySymbol = (currencyCode) => {
+    const country = countrySymbols.find(
+      (c) => c.currency.code === currencyCode
+    );
+    return country ? country.currency.symbol : '';
+  };
 
-  // Fetch exchange rates
   useEffect(() => {
     axios
       .get(`https://v6.exchangerate-api.com/v6/${API_KEY}/latest/${fromCurrency}`)
@@ -26,7 +32,7 @@ const CurrencyConverter = () => {
       .catch((error) => console.error('Exchange Rate Error:', error));
   }, [fromCurrency, toCurrency]);
 
-  // Fetch country currency symbols
+ 
   useEffect(() => {
     fetch('https://aaapis.com/api/v1/info/countries/', {
       method: 'GET',
@@ -36,34 +42,28 @@ const CurrencyConverter = () => {
       },
     })
       .then((response) => response.json())
-      .then((data) => {
-        setCountrySymbols(data.countries || []);
-      })
+      .then((data) => setCountrySymbols(data.countries || []))
       .catch((error) => console.error('Country API Error:', error));
   }, []);
 
-  // Convert currency
+  
   useEffect(() => {
     if (exchangeRate !== null) {
       setConvertedAmount((amount * exchangeRate).toFixed(2));
     }
   }, [amount, exchangeRate]);
 
+  
   const handleSwapCurrencies = () => {
     setFromCurrency(toCurrency);
     setToCurrency(fromCurrency);
   };
 
-  const getCurrencySymbol = (currencyCode) => {
-    const country = countrySymbols.find((c) => c.currency.code === currencyCode);
-    
-    return country ? country.currency.symbol : '';
-  };
-
+  
   return (
     <div className="converter-wrapper">
       <div className="converter-container">
-        <h1>Currency Converter</h1>
+        <h1>💱 Currency Converter</h1>
 
         {/* Amount Input */}
         <div className="input-section">
@@ -85,14 +85,7 @@ const CurrencyConverter = () => {
           <div className="currency-input">
             <label>From</label>
             <div className="select-wrapper">
-              <div className="currency-flag">
-                <img
-                  src={`https://flagcdn.com/24x18/${fromCurrency
-                    .slice(0, 2)
-                    .toLowerCase()}.png`}
-                  alt=""
-                />
-              </div>
+              <img src={getFlagUrl(fromCurrency)} alt={fromCurrency} />
               <select
                 value={fromCurrency}
                 onChange={(e) => setFromCurrency(e.target.value)}
@@ -115,14 +108,7 @@ const CurrencyConverter = () => {
           <div className="currency-input">
             <label>To</label>
             <div className="select-wrapper">
-              <div className="currency-flag">
-                <img
-                  src={`https://flagcdn.com/24x18/${toCurrency
-                    .slice(0, 2)
-                    .toLowerCase()}.png`}
-                  alt=""
-                />
-              </div>
+              <img src={getFlagUrl(toCurrency)} alt={toCurrency} />
               <select
                 value={toCurrency}
                 onChange={(e) => setToCurrency(e.target.value)}
@@ -151,11 +137,12 @@ const CurrencyConverter = () => {
           </div>
         </div>
 
+        {/* Refresh Button */}
         <button
           className="refresh-button"
           onClick={() => window.location.reload()}
         >
-          Refresh Rates
+          🔄 Refresh Rates
         </button>
       </div>
     </div>
